@@ -4,14 +4,18 @@ import { sendPush } from "@/lib/push";
 
 // Called every minute by Supabase Cron (pg_cron + pg_net). The database picks what's due and logs it.
 export async function POST(request: NextRequest) {
+  // The secret lives in Supabase Vault; due_reminders() checks it. CRON_SECRET is an optional extra check here.
   const secret = request.headers.get("x-cron-secret");
-  if (!secret || secret !== process.env.CRON_SECRET) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!secret || (process.env.CRON_SECRET && secret !== process.env.CRON_SECRET)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
 
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false },
   });
   const { data, error } = await supabase.rpc("due_reminders", { p_secret: secret });
   if (error) {
+    if (error.message.includes("forbidden")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
     console.error("due_reminders failed", error.message);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

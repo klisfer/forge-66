@@ -19,7 +19,7 @@ Working name and prices are placeholders.
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Web Push public key |
 | `VAPID_PRIVATE_KEY` | Web Push private key (sensitive) |
 | `VAPID_SUBJECT` | `mailto:` contact for push services |
-| `CRON_SECRET` | must match Vault secret `forge66_cron_secret` |
+| `CRON_SECRET` | optional; the database checks the Vault secret `forge66_cron_secret` either way |
 
 Vault (Supabase): `forge66_cron_secret`, `forge66_reminder_url` (`https://<domain>/api/cron/reminders`).
 

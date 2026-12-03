@@ -19,6 +19,10 @@ export interface Sub {
 
 /** Returns "sent", "gone" (subscription expired, delete it) or "failed". */
 export async function sendPush(sub: Sub, payload: { title: string; body: string; url?: string; tag?: string }) {
+  if (!process.env.VAPID_PRIVATE_KEY || !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
+    console.error("push not configured: VAPID keys missing");
+    return "failed" as const;
+  }
   configure();
   try {
     await webpush.sendNotification(

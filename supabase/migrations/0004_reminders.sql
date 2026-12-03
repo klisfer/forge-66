@@ -13,6 +13,7 @@ $$;
 create or replace function public.due_reminders(p_secret text)
 returns table (user_id uuid, kind text, title text, body text, tag text, subs jsonb)
 language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
 declare
   r record;
   q record;
