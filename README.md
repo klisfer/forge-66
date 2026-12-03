@@ -1,9 +1,11 @@
 # Forge 66
 
-A 66-day life reset web app: an onboarding quiz builds a plan of 3 to 5 daily quests; check-ins earn XP,
-levels and attribute growth; streaks are forgiving (freezes, shrink a quest, start fresh); web push reminders.
+A personal 66-day reset app for one person. Daily quests come from `lib/plan.ts` and are created on first sign-in;
+check-ins earn XP, levels and attribute growth; streaks are forgiving (freezes, shrink a quest, start fresh);
+web push reminders. Only one account can exist (a database trigger blocks further sign-ups).
 
-Working name and prices are placeholders.
+## Change your quests
+Edit `MY_QUESTS` in `lib/plan.ts` before the first sign-in, or add and edit quests in the app afterwards.
 
 ## Stack
 - Next.js 16 App Router (Vercel), React 19, TypeScript

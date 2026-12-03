@@ -43,13 +43,16 @@ export default function SettingsClient({ email, profile }: { email: string; prof
     router.refresh();
   }
 
-  async function deleteAccount() {
-    if (!confirm("Delete your account and all your quests, XP and history? This can't be undone.")) return;
-    const supabase = createClient();
-    const { error } = await supabase.rpc("delete_my_account");
+  async function setPassword(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const pw = (new FormData(form).get("pw") as string) ?? "";
+    if (pw.length < 8) return setErr("Use at least 8 characters.");
+    setErr("");
+    const { error } = await createClient().auth.updateUser({ password: pw });
     if (error) return setErr(error.message);
-    await supabase.auth.signOut();
-    router.replace("/");
+    form.reset();
+    setMsg("Password saved. You can now log in with it, including from the home-screen app.");
   }
 
   return (
@@ -96,14 +99,19 @@ export default function SettingsClient({ email, profile }: { email: string; prof
         </div>
       </div>
 
-      <h2>Plan</h2>
-      <div className="card small muted">Free plan: one 66-day program, up to 5 quests. Pro is coming later.</div>
+      <h2>Sign-in</h2>
+      <form className="card stack" onSubmit={setPassword}>
+        <label className="field">
+          <span>Set or change your password</span>
+          <input className="input" name="pw" type="password" minLength={8} autoComplete="new-password" />
+        </label>
+        <button className="btn ghost block">Save password</button>
+      </form>
 
       <h2>Your data</h2>
       <div className="card stack">
         <a className="btn ghost block" href="/api/export">Export my data (JSON)</a>
         <button className="btn ghost block" onClick={signOut}>Log out</button>
-        <button className="btn danger block" onClick={deleteAccount}>Delete my account</button>
       </div>
       {msg && <p className="ok">{msg}</p>}
       {err && <p className="error">{err}</p>}

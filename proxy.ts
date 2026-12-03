@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const APP_PATHS = ["/today", "/progress", "/character", "/settings", "/quests", "/welcome"];
+const APP_PATHS = ["/today", "/progress", "/settings", "/quests", "/welcome"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

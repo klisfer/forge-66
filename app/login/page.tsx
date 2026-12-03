@@ -6,7 +6,7 @@ export default function Login() {
     <main className="wrap stack">
       <h1>Welcome back</h1>
       <Suspense>
-        <AuthForm mode="login" />
+        <AuthForm />
       </Suspense>
     </main>
   );

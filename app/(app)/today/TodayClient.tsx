@@ -28,7 +28,6 @@ export default function TodayClient(props: {
   name: string;
   stats: Stats;
   level: ReturnType<typeof levelProgress>;
-  card: { category: string; text: string };
   quests: Q[];
   initialDone: string[];
   otherCount: number;
@@ -163,10 +162,6 @@ export default function TodayClient(props: {
       {allDone && <p className="ok center">All done for today. Come back tomorrow to keep the fire going.</p>}
       {err && <p className="error">{err}</p>}
 
-      <div className="card" style={{ marginTop: 8 }}>
-        <span className="pill">{props.card.category} · today&apos;s card</span>
-        <p style={{ marginTop: 10, fontSize: 17 }}>{props.card.text}</p>
-      </div>
 
       {celebrate && (
         <div className="overlay" onClick={() => setCelebrate(null)}>
@@ -179,19 +174,7 @@ export default function TodayClient(props: {
             {celebrate.streak > 0 && celebrate.streak % 7 === 0 && (
               <p className="small ok">7-day milestone: +50 XP{props.hardMode ? "" : " and a streak freeze"}.</p>
             )}
-            <button
-              className="btn block"
-              onClick={(e) => {
-                e.stopPropagation();
-                const text = `Day ${program.day} of 66 done on Forge 66. ${celebrate.streak}-day streak 🔥`;
-                if (navigator.share) navigator.share({ text, url: location.origin }).catch(() => {});
-                else navigator.clipboard?.writeText(`${text} ${location.origin}`);
-                setCelebrate(null);
-              }}
-            >
-              Share it
-            </button>
-            <button className="btn ghost block" onClick={() => setCelebrate(null)}>
+            <button className="btn block" onClick={() => setCelebrate(null)}>
               Close
             </button>
           </div>

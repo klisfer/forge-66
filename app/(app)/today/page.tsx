@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadCore } from "@/lib/data";
 import { isScheduled, levelProgress, questStreak } from "@/lib/game";
-import { cardFor } from "@/lib/cards";
 import TodayClient from "./TodayClient";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +26,6 @@ export default async function Today() {
       name={profile.display_name ?? ""}
       stats={stats}
       level={levelProgress(stats.total_xp)}
-      card={cardFor(today)}
       quests={todays.map((q) => ({
         id: q.id,
         title: q.title,
