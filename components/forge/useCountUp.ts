@@ -12,7 +12,7 @@ export function useCountUp(target: number, ms = 700): number {
     if (a === target) return;
     let raf = 0;
     const step = (t: number) => {
-      const k = Math.min(1, (t - start) / ms);
+      const k = Math.max(0, Math.min(1, (t - start) / ms)); // rAF time can be earlier than start
       const eased = 1 - Math.pow(1 - k, 3);
       const v = Math.round(a + (target - a) * eased);
       setShown(v);
