@@ -73,6 +73,10 @@ export default function TodayClient(props: {
   const doneCount = props.quests.filter((q) => done.has(q.id)).length;
   const allDone = total > 0 && doneCount === total;
   const dayXp = props.quests.reduce((n, q) => n + xpFor(q.difficulty), 0) + DAY_BONUS_XP;
+  const leftXp = props.quests.filter((q) => !done.has(q.id)).reduce((n, q) => n + xpFor(q.difficulty), 0) + DAY_BONUS_XP;
+  const initial = new Set(props.initialDone);
+  // A quest's streak already counts today if it was done when the page loaded.
+  const liveStreak = (q: TodayQuest) => q.streak + (done.has(q.id) ? 1 : 0) - (initial.has(q.id) ? 1 : 0);
 
   function burst(questId: string, text: string) {
     const id = ++burstId.current;
@@ -227,7 +231,7 @@ export default function TodayClient(props: {
           <div className="row between">
             <span className="label">Today&apos;s strikes</span>
             <span className="label">
-              {doneCount}/{total} · {allDone ? "day forged" : `+${dayXp} XP on the table`}
+              {doneCount}/{total} · {allDone ? "day forged" : `+${leftXp} XP left today`}
             </span>
           </div>
           <div className="combo">
@@ -269,7 +273,7 @@ export default function TodayClient(props: {
                     <span>
                       {attrLabel(q.attribute)}
                       {q.remind_at ? ` · ${q.remind_at.slice(0, 5)}` : ""}
-                      {q.streak > 1 ? ` · 🔥${q.streak + (on ? 1 : 0)}` : ""}
+                      {liveStreak(q) > 1 ? ` · 🔥${liveStreak(q)}` : ""}
                     </span>
                   </div>
                 ) : (
@@ -278,7 +282,7 @@ export default function TodayClient(props: {
                     <span>
                       {attrLabel(q.attribute)}
                       {q.remind_at ? ` · ${q.remind_at.slice(0, 5)}` : ""}
-                      {q.streak > 1 ? ` · 🔥${q.streak}` : ""}
+                      {liveStreak(q) > 1 ? ` · 🔥${liveStreak(q)}` : ""}
                     </span>
                   </Link>
                 )}
