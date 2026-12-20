@@ -166,3 +166,105 @@ export function completionRate(q: QuestLite, today: string, checkins: CheckinLit
 export function freezeEarned(streak: number, unused: number, hardMode: boolean): boolean {
   return !hardMode && streak > 0 && streak % 7 === 0 && unused < MAX_FREEZES;
 }
+
+// ---------------------------------------------------------------------------
+// Forge heat: the 66-day run is a piece of iron heated from cold to white hot.
+// Only full days (complete or frozen) add heat, so the counter is earned, never given.
+
+export const HEAT_START = 20;
+export const HEAT_PER_DAY = 21; // 66 full days → 1406°
+
+export interface Zone {
+  key: string;
+  name: string;
+  line: string; // short flavour line for the zone
+  fromDays: number; // full days needed to enter
+}
+
+export const ZONES: Zone[] = [
+  { key: "cold", name: "Cold iron", line: "Nothing glows yet. Every strike counts.", fromDays: 0 },
+  { key: "dull", name: "Dull red", line: "The first colour. The habit is taking heat.", fromDays: 11 },
+  { key: "cherry", name: "Cherry red", line: "Workable now. Keep the hammer moving.", fromDays: 22 },
+  { key: "orange", name: "Orange heat", line: "Past halfway. The shape is showing.", fromDays: 33 },
+  { key: "yellow", name: "Yellow heat", line: "Bright and soft. Habits bend your way.", fromDays: 44 },
+  { key: "white", name: "White hot", line: "Forge welding heat. This is who you are now.", fromDays: 55 },
+];
+
+export function heatFor(fullDays: number): number {
+  return HEAT_START + Math.max(0, fullDays) * HEAT_PER_DAY;
+}
+
+export function zoneIndex(fullDays: number): number {
+  let i = 0;
+  ZONES.forEach((z, n) => {
+    if (fullDays >= z.fromDays) i = n;
+  });
+  return i;
+}
+
+/** Progress (0–100) through the current zone, and full days left to the next one. */
+export function zoneProgress(fullDays: number) {
+  const i = zoneIndex(fullDays);
+  const from = ZONES[i].fromDays;
+  const to = i + 1 < ZONES.length ? ZONES[i + 1].fromDays : PROGRAM_DAYS;
+  const pct = Math.min(100, Math.round(((fullDays - from) / Math.max(1, to - from)) * 100));
+  return { index: i, zone: ZONES[i], next: ZONES[i + 1] ?? null, pct, daysLeft: Math.max(0, to - fullDays) };
+}
+
+export const RANKS = ["Apprentice", "Striker", "Journeyman", "Smith", "Bladesmith", "Master smith", "Forge master"];
+
+// Level at which each rank starts. A full 66 days lands around level 18.
+const RANK_FROM = [1, 3, 6, 9, 12, 15, 18];
+
+export function rankFor(level: number): string {
+  let i = 0;
+  RANK_FROM.forEach((from, n) => {
+    if (level >= from) i = n;
+  });
+  return RANKS[i];
+}
+
+export interface Achievement {
+  key: string;
+  name: string;
+  how: string;
+  icon: string;
+}
+
+export const ACHIEVEMENTS: Achievement[] = [
+  { key: "first", name: "First strike", how: "Finish any quest", icon: "⚒️" },
+  { key: "day", name: "Day forged", how: "Finish every quest in a day", icon: "🔥" },
+  { key: "three", name: "Hot hands", how: "3-day streak", icon: "✋" },
+  { key: "week", name: "Week of fire", how: "7-day streak", icon: "📅" },
+  { key: "red", name: "Into the red", how: "Reach Dull red", icon: "🟥" },
+  { key: "half", name: "Halfway forged", how: "33 full days", icon: "⏳" },
+  { key: "unbroken", name: "Unbroken", how: "21-day streak", icon: "⛓️" },
+  { key: "white", name: "White hot", how: "Reach White hot", icon: "⚪" },
+];
+
+export function earnedAchievements(a: { totalXp: number; fullDays: number; bestStreak: number }): Set<string> {
+  const s = new Set<string>();
+  if (a.totalXp > 0) s.add("first");
+  if (a.fullDays >= 1) s.add("day");
+  if (a.bestStreak >= 3) s.add("three");
+  if (a.bestStreak >= 7) s.add("week");
+  if (a.fullDays >= ZONES[1].fromDays) s.add("red");
+  if (a.fullDays >= 33) s.add("half");
+  if (a.bestStreak >= 21) s.add("unbroken");
+  if (a.fullDays >= ZONES[5].fromDays) s.add("white");
+  return s;
+}
+
+export function fullDaysUpTo(
+  today: string,
+  quests: QuestLite[],
+  checkins: CheckinLite[],
+  programStart: string
+): number {
+  let n = 0;
+  for (let d = programStart; d <= today; d = addDays(d, 1)) {
+    const st = dayState(d, today, quests, checkins, programStart);
+    if (st === "complete" || st === "frozen") n++;
+  }
+  return n;
+}

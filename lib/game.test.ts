@@ -90,3 +90,25 @@ describe("freezes", () => {
     expect(freezeEarned(7, 0, true)).toBe(false);
   });
 });
+
+import { heatFor, zoneIndex, zoneProgress, rankFor, earnedAchievements } from "./game";
+
+describe("forge heat", () => {
+  it("starts cold and only climbs with full days", () => {
+    expect(heatFor(0)).toBe(20);
+    expect(heatFor(66)).toBe(20 + 66 * 21);
+  });
+  it("moves through six zones of 11 days", () => {
+    expect(zoneIndex(0)).toBe(0);
+    expect(zoneIndex(10)).toBe(0);
+    expect(zoneIndex(11)).toBe(1);
+    expect(zoneIndex(55)).toBe(5);
+    expect(zoneProgress(16)).toMatchObject({ index: 1, daysLeft: 6 });
+  });
+  it("names ranks and awards achievements", () => {
+    expect(rankFor(1)).toBe("Apprentice");
+    expect(rankFor(99)).toBe("Forge master");
+    const got = earnedAchievements({ totalXp: 10, fullDays: 12, bestStreak: 7 });
+    expect([...got].sort()).toEqual(["day", "first", "red", "three", "week"]);
+  });
+});

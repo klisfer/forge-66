@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/today", label: "Today", ic: "◉" },
-  { href: "/progress", label: "Progress", ic: "▦" },
+  { href: "/progress", label: "Forge map", ic: "▦" },
   { href: "/settings", label: "Settings", ic: "⚙" },
 ];
 
